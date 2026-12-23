@@ -194,10 +194,10 @@ if (NOT DEFINED GIT_VERSION)
           OUTPUT_VARIABLE GIT_VERSION
           OUTPUT_STRIP_TRAILING_WHITESPACE
      )
+endif ()
 
-     if (GIT_VERSION)
-         set(RADIANT_VERSION_STRING "${RADIANT_VERSION_STRING}-git-${GIT_VERSION}")
-     endif ()
+if (GIT_VERSION)
+    set(RADIANT_VERSION_STRING "${RADIANT_VERSION_STRING}-git-${GIT_VERSION}")
 endif ()
 
 message(STATUS "Building ${PROJECT_NAME} ${RADIANT_VERSION_STRING} ${RADIANT_ABOUTMSG}")
@@ -590,6 +590,7 @@ endif ()
 
 if (BUILD_RADIANT)
     add_subdirectory(contrib)
+    add_dependencies(binaries plugins)
 endif ()
 
 #-----------------------------------------------------------------------
