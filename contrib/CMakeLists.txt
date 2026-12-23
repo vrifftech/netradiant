@@ -14,6 +14,7 @@ endmacro()
 
 add_subdirectory(bobtoolz)
 add_subdirectory(brushexport)
+add_subdirectory(neoradiant)
 add_subdirectory(prtview)
 add_subdirectory(shaderplug)
 add_subdirectory(sunplug)
