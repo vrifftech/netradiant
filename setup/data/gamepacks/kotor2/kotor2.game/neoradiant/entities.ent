@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classes>
+    <group name="worldspawn" color="0 0 0">
+        <string key="area" name="Area ResRef"/>
+    </group>
+    <point name="nr_room" color="0.1 0.75 1" box="-4 -4 -4 4 4 4">
+        <string key="room_id" name="Room ID"/>
+        <string key="resref" name="Room ResRef"/>
+        <real3 key="origin" name="Room origin"/>
+    </point>
+    <group name="nr_solid" color="0.9 0.75 0.4">
+        <string key="room_id" name="Room ID"/>
+        <string key="source_id" name="Source ID"/>
+    </group>
+    <group name="nr_walk" color="0.25 0.9 0.45">
+        <string key="room_id" name="Room ID"/>
+        <string key="source_id" name="Source ID"/>
+        <integer key="surface" name="Surface ID"/>
+    </group>
+    <point name="nr_link_end" color="1 0.35 0.65" box="-2 -2 -2 2 2 2">
+        <string key="seam_id" name="Seam ID"/>
+        <string key="room_a" name="First room ID"/>
+        <string key="room_b" name="Second room ID"/>
+        <real3 key="origin" name="Endpoint"/>
+    </point>
+</classes>
