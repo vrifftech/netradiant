@@ -46,6 +46,7 @@ include(Yokai/Detection)
 option(BUILD_RADIANT "Build the GUI" ON)
 option(BUILD_TOOLS "Build the tools" ON)
 option(DOWNLOAD_GAMEPACKS "Download game packs" ON)
+option(INSTALL_KOTOR2_GAMEPACK "Install the Knights of the Old Republic II editor profile" OFF)
 # option(USE_WERROR "Build with -Werror -pedantic-errors" OFF)
 option(USE_WERROR "Build with -Werror" OFF)
 option(FHS_INSTALL "Install according to Filesystem Hierarchy Standard" OFF)
@@ -692,6 +693,12 @@ if (BUILD_BINARIES)
     install(FILES
         setup/data/tools/global.xlink
         DESTINATION ${RADIANT_DATA_DIR}
+    )
+endif ()
+
+if (BUILD_RADIANT AND INSTALL_KOTOR2_GAMEPACK)
+    install(DIRECTORY setup/data/gamepacks/kotor2/
+        DESTINATION ${RADIANT_DATA_DIR}/gamepacks
     )
 endif ()
 
