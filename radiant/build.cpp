@@ -1075,7 +1075,10 @@ void BuildMenu_Destroy(){
 
 
 void Build_runRecentExecutedBuild(){
-	if( g_lastExecutedBuild.empty() ){
+	if ( g_BuildMenuItems.empty() ) {
+		ui::alert( MainFrame_getWindow(), "No build commands are configured for this game.", "Build" );
+	}
+	else if ( g_lastExecutedBuild.empty() ) {
 		g_BuildMenuItems.begin()->run();
 	}
 	else{
