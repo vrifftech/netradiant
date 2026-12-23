@@ -3,4 +3,5 @@
 .settings
 build/
 games/
+!setup/data/gamepacks/kotor2/games/
 install/
