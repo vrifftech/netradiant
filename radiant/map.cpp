@@ -1757,6 +1757,11 @@ bool Map_ImportFile( const char* filename ){
 
 tryDecompile:
 
+	if ( g_pGameDescription->mGameType == "kotor2" ) {
+		globalErrorStream() << "Cannot import " << makeQuoted( filename ) << " as a KOTOR II map. Quake BSP conversion is unavailable for this profile.\n";
+		return false;
+	}
+
 	const char *type = GlobalRadiant().getGameDescriptionKeyValue( "q3map2_type" );
 	int n = string_length( path_get_extension( filename ) );
 	if ( n && ( extension_equal( path_get_extension( filename ), "bsp" ) || extension_equal( path_get_extension( filename ), "map" ) ) ) {
