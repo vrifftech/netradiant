@@ -44,6 +44,7 @@
 #include "iimage.h"
 #include "itoolbar.h"
 #include "iplugin.h"
+#include "igeometryexport.h"
 #include "imap.h"
 #include "namespace.h"
 
@@ -189,6 +190,7 @@ ImageModulesRef m_image_modules;
 MapModulesRef m_map_modules;
 ToolbarModulesRef m_toolbar_modules;
 PluginModulesRef m_plugin_modules;
+ModulesRef<GeometryExporter> m_geometryExporters;
 
 public:
 RadiantDependencies() :
@@ -199,7 +201,8 @@ RadiantDependencies() :
 	m_image_modules( GlobalRadiant().getRequiredGameDescriptionKeyValue( "texturetypes" ) ),
 	m_map_modules( GlobalRadiant().getRequiredGameDescriptionKeyValue( "maptypes" ) ),
 	m_toolbar_modules( "*" ),
-	m_plugin_modules( "*" ){
+	m_plugin_modules( "*" ),
+	m_geometryExporters( GlobalRadiant().getGameDescriptionKeyValue( "geometryexport" ) ){
 }
 
 ImageModules& getImageModules(){
@@ -210,6 +213,9 @@ MapModules& getMapModules(){
 }
 ToolbarModules& getToolbarModules(){
 	return m_toolbar_modules.get();
+}
+GeometryExporter* getGeometryExporter(){
+	return m_geometryExporters.get().findModule( GlobalRadiant().getGameDescriptionKeyValue( "geometryexport" ) );
 }
 PluginModules& getPluginModules(){
 	return m_plugin_modules.get();
@@ -323,6 +329,9 @@ MapModules& Radiant_getMapModules(){
 }
 ToolbarModules& Radiant_getToolbarModules(){
 	return g_RadiantDependencies->getToolbarModules();
+}
+GeometryExporter* Radiant_getGeometryExporter(){
+	return g_RadiantDependencies->getGeometryExporter();
 }
 PluginModules& Radiant_getPluginModules(){
 	return g_RadiantDependencies->getPluginModules();

@@ -43,5 +43,8 @@ struct _QERPluginTable;
 typedef Modules<_QERPluginTable> PluginModules;
 PluginModules& Radiant_getPluginModules();
 
+struct GeometryExporter;
+GeometryExporter* Radiant_getGeometryExporter();
+
 
 #endif

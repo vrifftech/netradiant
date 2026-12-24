@@ -66,6 +66,13 @@ bool failed() const {
 	return m_file == 0;
 }
 
+bool close(){
+	const bool written = ferror( m_file ) == 0;
+	const int result = fclose( m_file );
+	m_file = 0;
+	return written && result == 0;
+}
+
 std::size_t write( const char* buffer, std::size_t length ){
 	return fwrite( buffer, 1, length, m_file );
 }

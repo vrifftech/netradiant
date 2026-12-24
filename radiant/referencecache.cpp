@@ -112,6 +112,10 @@ bool MapResource_saveFile( const MapFormat& format, scene::Node& root, GraphTrav
 		globalOutputStream() << "success\n";
 		ScopeDisableScreenUpdates disableScreenUpdates( path_get_filename_start( filename ), "Saving Map" );
 		format.writeGraph( root, traverse, file, g_writeMapComments );
+		if ( !file.close() ) {
+			globalErrorStream() << "Failed to finish writing map " << makeQuoted( filename ) << "\n";
+			return false;
+		}
 		return true;
 	}
 

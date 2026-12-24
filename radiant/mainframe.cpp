@@ -82,6 +82,8 @@
 #include "patchdialog.h"
 #include "patchmanip.h"
 #include "plugin.h"
+#include "igeometryexport.h"
+#include <memory>
 #include "pluginmanager.h"
 #include "pluginmenu.h"
 #include "plugintoolbar.h"
@@ -2361,6 +2363,57 @@ ui::MenuItem create_selection_menu(){
 	return selection_menu_item;
 }
 
+static void ExportGeometry( GeometryExporter& exporter ){
+	GError* error = nullptr;
+	std::unique_ptr<GBytes, decltype( &g_bytes_unref )> snapshot( exporter.captureScene( &error ), g_bytes_unref );
+	if ( !snapshot ) {
+		ui::alert( MainFrame_getWindow(), error->message, "Export Geometry", ui::alert_type::OK, ui::alert_icon::Error );
+		g_error_free( error );
+		return;
+	}
+
+	SaveMap();
+	if ( Map_Unnamed( g_map ) ) {
+		return;
+	}
+	if ( Map_Modified( g_map ) ) {
+		ui::alert( MainFrame_getWindow(), "The map could not be saved. Geometry was not exported.", "Export Geometry" );
+		return;
+	}
+
+	auto dialog = gtk_file_chooser_dialog_new( "Export Geometry", MainFrame_getWindow(),
+		GTK_FILE_CHOOSER_ACTION_SAVE, "_Cancel", GTK_RESPONSE_CANCEL, "_Export", GTK_RESPONSE_ACCEPT, NULL );
+	auto chooser = GTK_FILE_CHOOSER( dialog );
+	gtk_dialog_set_default_response( GTK_DIALOG( dialog ), GTK_RESPONSE_ACCEPT );
+	gtk_file_chooser_set_do_overwrite_confirmation( chooser, TRUE );
+	char* directory = g_path_get_dirname( Map_Name( g_map ) );
+	gtk_file_chooser_set_current_folder( chooser, directory );
+	g_free( directory );
+	gtk_file_chooser_set_current_name( chooser, "scene.json" );
+
+	while ( gtk_dialog_run( GTK_DIALOG( dialog ) ) == GTK_RESPONSE_ACCEPT ) {
+		char* filename = gtk_file_chooser_get_filename( chooser );
+		if ( !extension_equal_i( path_get_extension( filename ), "json" ) ) {
+			ui::alert( ui::Window::from( dialog ), "Choose a filename ending in .json.", "Export Geometry" );
+			g_free( filename );
+			continue;
+		}
+
+		gsize length;
+		const char* data = static_cast<const char*>( g_bytes_get_data( snapshot.get(), &length ) );
+		if ( g_file_set_contents( filename, data, length, &error ) ) {
+			globalOutputStream() << "Exported geometry to " << makeQuoted( filename ) << '\n';
+		}
+		else {
+			ui::alert( ui::Window::from( dialog ), error->message, "Export Geometry", ui::alert_type::OK, ui::alert_icon::Error );
+			g_error_free( error );
+		}
+		g_free( filename );
+		break;
+	}
+	gtk_widget_destroy( dialog );
+}
+
 ui::MenuItem create_bsp_menu(){
 	// BSP menu
 	auto bsp_menu_item = new_sub_menu_item_with_mnemonic( "_Build" );
@@ -2370,6 +2423,10 @@ ui::MenuItem create_bsp_menu(){
 		menu_tearoff( menu );
 	}
 
+	if ( GeometryExporter* exporter = Radiant_getGeometryExporter() ) {
+		create_menu_item_with_mnemonic( menu, "_Export Geometry...", ReferenceCaller<GeometryExporter, void(), ExportGeometry>( *exporter ) );
+		menu_separator( menu );
+	}
 	create_menu_item_with_mnemonic( menu, "Customize...", "BuildMenuCustomize" );
 	create_menu_item_with_mnemonic( menu, "Run recent build", "Build_runRecentExecutedBuild" );
 
